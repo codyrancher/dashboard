@@ -12,7 +12,8 @@
       "specs": [
         "cypress/e2e/tests/pages/fleet/gitrepo.spec.ts"
       ],
-      "repeat": 1
+      "repeat": 1,
+      "videos": true
     },
     {
       "username": "admin",
