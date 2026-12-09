@@ -4,12 +4,8 @@
   "runs": [],
   "suite": 1,
   "groups": [
-    "standard_user@navigation@extensions",
-    "standard_user@explorer",
-    "admin@components",
-    "standard_user@explorer2",
-    "standard_user@components",
-    "standard_user@manager",
-    "standard_user@userMenu@usersAndAuths"
+    "admin@manager",
+    "admin@virtualizationMgmt@fleet",
+    "standard_user@manager"
   ]
 }
