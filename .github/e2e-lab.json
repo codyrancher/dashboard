@@ -1,6 +1,14 @@
 {
   "mocksRun": "48207508186",
   "replayLog": true,
-  "runs": [],
-  "suite": 1
+  "videos": true,
+  "runs": [
+    { "username": "admin", "tag": "@adminUser", "features": ["@manager"], "specs": "cypress/e2e/tests/pages/manager/repositories.spec.ts" },
+    { "username": "admin", "tag": "@adminUser", "features": ["@manager"], "specs": "cypress/e2e/tests/pages/manager/hosted-providers.spec.ts", "repeat": 3 },
+    { "username": "standard_user", "tag": "@standardUser", "features": ["@generic", "@globalSettings"], "specs": "cypress/e2e/tests/pages/generic/about.spec.ts" },
+    { "username": "admin", "tag": "@adminUser", "features": ["@navigation", "@extensions"], "specs": "cypress/e2e/tests/navigation/side-nav/product-side-nav-highlighting.spec.ts" },
+    { "username": "admin", "tag": "@adminUser", "features": ["@virtualizationMgmt", "@fleet"], "specs": "cypress/e2e/tests/pages/fleet/gitrepo-oci-polling.spec.ts", "repeat": 3 },
+    { "username": "admin", "tag": "@adminUser", "features": ["@virtualizationMgmt", "@fleet"], "specs": "cypress/e2e/tests/pages/fleet/helmop.spec.ts", "repeat": 3 }
+  ],
+  "suite": 0
 }
