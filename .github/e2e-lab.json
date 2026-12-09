@@ -1,30 +1,15 @@
 {
-  "mocksRun": "",
+  "mocksRun": "48198559744",
   "replayLog": true,
-  "runs": [
-    {
-      "username": "admin",
-      "tag": "@adminUser",
-      "features": [
-        "@virtualizationMgmt",
-        "@fleet"
-      ],
-      "specs": [
-        "cypress/e2e/tests/pages/fleet/gitrepo.spec.ts"
-      ],
-      "repeat": 1,
-      "videos": true
-    },
-    {
-      "username": "admin",
-      "tag": "@adminUser",
-      "features": [
-        "@explorer2"
-      ],
-      "specs": [
-        "cypress/e2e/tests/pages/explorer2/workloads/cronjobs.spec.ts"
-      ],
-      "repeat": 1
-    }
+  "runs": [],
+  "suite": 1,
+  "groups": [
+    "standard_user@navigation@extensions",
+    "standard_user@explorer",
+    "admin@components",
+    "standard_user@explorer2",
+    "standard_user@components",
+    "standard_user@manager",
+    "standard_user@userMenu@usersAndAuths"
   ]
 }
