@@ -1,11 +1,3 @@
 {
-  "mocksRun": "48198559744",
-  "replayLog": true,
-  "runs": [],
-  "suite": 1,
-  "groups": [
-    "admin@manager",
-    "admin@virtualizationMgmt@fleet",
-    "standard_user@manager"
-  ]
+  "runs": []
 }
