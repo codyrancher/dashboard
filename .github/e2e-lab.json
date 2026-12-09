@@ -1,0 +1,8 @@
+{
+  "mocksRun": "",
+  "replayLog": false,
+  "runs": [
+    { "username": "admin", "tag": "@adminUser", "features": ["@virtualizationMgmt", "@fleet"], "specs": ["cypress/e2e/tests/pages/fleet/gitrepo.spec.ts"], "repeat": 1 },
+    { "username": "admin", "tag": "@adminUser", "features": ["@explorer2"], "specs": ["cypress/e2e/tests/pages/explorer2/workloads/cronjobs.spec.ts"], "repeat": 1 }
+  ]
+}
