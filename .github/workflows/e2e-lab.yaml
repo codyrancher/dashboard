@@ -57,23 +57,32 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
         with:
           fetch-depth: 1
+      - name: Restore node_modules
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            node_modules
+            pkg/*/node_modules
+            ~/.cache/Cypress
+          key: e2e-node-modules-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.nvmrc', 'yarn.lock', 'package.json', 'pkg/rancher-components/package.json') }}
+      - name: Setup env
+        uses: ./.github/actions/setup
+      - name: Mocks run
+        id: mocks
+        run: echo "run=$(jq -r '.mocksRun // ""' .github/e2e-lab.json)" >> "$GITHUB_OUTPUT"
+      - name: Download mocks from a generate run
+        if: ${{ steps.mocks.outputs.run != '' }}
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          pattern: e2e-mocks-*
+          path: cypress/integration-mocks
+          merge-multiple: true
+          run-id: ${{ steps.mocks.outputs.run }}
+          github-token: ${{ github.token }}
       - name: Plan
         id: plan
         run: |
-          node -e '
-            const lab = require("./.github/e2e-lab.json");
-            const include = [];
-            lab.runs.forEach((r, i) => {
-              for (let n = 1; n <= (r.repeat || 1); n++) {
-                include.push({
-                  id: `${ i + 1 }.${ n }`, username: r.username, tag: r.tag, features: r.features,
-                  specs: [].concat(r.specs).join(","), replayLog: !!(r.replayLog ?? lab.replayLog)
-                });
-              }
-            });
-            console.log(`matrix=${ JSON.stringify({ include }) }`);
-            console.log(`mocks-run=${ lab.mocksRun || "" }`);
-          ' >> "$GITHUB_OUTPUT"
+          node .github/workflows/scripts/e2e-lab-plan.js >> "$GITHUB_OUTPUT"
           BRANCH_DATA=$(./scripts/get-branch-metadata.sh master --local 2>/dev/null)
           echo "rancher-version=$(echo "$BRANCH_DATA" | jq -r '.e2e["runtime-rancher-version"]')" >> "$GITHUB_OUTPUT"
           cat "$GITHUB_OUTPUT"
@@ -114,6 +123,12 @@ jobs:
             pkg/*/node_modules
             ~/.cache/Cypress
           key: ${{ steps.node-modules.outputs.cache-primary-key }}
+      # same chrome pin and reason as the e2e-test job in test.yaml
+      - name: Install Chrome
+        uses: ./.github/actions/install-chrome
+        with:
+          chrome-version: '157.0.8103.78-1'
+          chrome-version-checksum: '4d740636b5c96f687798602c5aad6a5a270f44dd02e48db0638ae77aa4867b1b'
       - name: Restore dist
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -152,7 +167,7 @@ jobs:
             echo "### replay ${{ matrix.id }}"
             echo '```'
             grep -E '^\s+(│|✖|✔)' replay.txt | grep -E '\.spec\.ts|failed|passed' || true
-            echo "retried tests: $(grep -cE '\(Attempt [0-9]+ of [0-9]+\)' replay.txt || true)"
+            echo "retried tests: $(grep -oE '\(Attempt 1 of [0-9]+\) .*' replay.txt | sort -u | wc -l)"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload artifacts
