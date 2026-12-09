@@ -134,12 +134,6 @@ jobs:
             pkg/*/node_modules
             ~/.cache/Cypress
           key: ${{ steps.node-modules.outputs.cache-primary-key }}
-      # same chrome pin and reason as the e2e-test job in test.yaml
-      - name: Install Chrome
-        uses: ./.github/actions/install-chrome
-        with:
-          chrome-version: '157.0.8103.78-1'
-          chrome-version-checksum: '4d740636b5c96f687798602c5aad6a5a270f44dd02e48db0638ae77aa4867b1b'
       - name: Restore dist
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
