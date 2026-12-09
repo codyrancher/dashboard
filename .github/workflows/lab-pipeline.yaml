@@ -1,0 +1,31 @@
+# Throwaway: times install-chrome with a cold and a warm package cache
+name: pipeline-lab
+on:
+  push:
+    branches: ['e2e-lab/pipeline*']
+jobs:
+  chrome-cold:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+        with:
+          sparse-checkout: .github/actions
+      - name: Install Chrome
+        uses: ./.github/actions/install-chrome
+        with:
+          chrome-version: '157.0.8103.78-1'
+          chrome-version-checksum: '4d740636b5c96f687798602c5aad6a5a270f44dd02e48db0638ae77aa4867b1b'
+      - run: dpkg -l google-chrome-stable libu2f-udev wget | tail -3
+  chrome-warm:
+    needs: chrome-cold
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+        with:
+          sparse-checkout: .github/actions
+      - name: Install Chrome
+        uses: ./.github/actions/install-chrome
+        with:
+          chrome-version: '157.0.8103.78-1'
+          chrome-version-checksum: '4d740636b5c96f687798602c5aad6a5a270f44dd02e48db0638ae77aa4867b1b'
+      - run: dpkg -l google-chrome-stable libu2f-udev wget | tail -3

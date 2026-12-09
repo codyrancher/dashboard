@@ -1,5 +1,5 @@
 name: 'Install Chrome'
-description: 'Installs a specific version of Google Chrome. Versions can be found in the chrome releases blog: https://chromereleases.googleblog.com/search/label/Desktop%20Update'
+description: 'Installs a specific version of Google Chrome, keeping its packages in the cache. Versions can be found in the chrome releases blog: https://chromereleases.googleblog.com/search/label/Desktop%20Update'
 inputs:
   chrome-version:
     description: 'The version of Google Chrome to target. Versions are formatted as `144.0.7559.96-1`.'
@@ -10,20 +10,50 @@ inputs:
 runs:
   using: "composite"
   steps:
-    - name: Install Chrome
+    - name: Chrome packages cache key
+      id: key
+      shell: bash
+      run: echo "key=chrome-packages-$(. /etc/os-release && echo "$ID-$VERSION_ID")-$(dpkg --print-architecture)-${{ inputs.chrome-version }}-${{ inputs.chrome-version-checksum }}" >> "$GITHUB_OUTPUT"
+
+    - name: Restore Chrome packages
+      id: packages
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.temp }}/chrome-packages
+        key: ${{ steps.key.outputs.key }}
+
+    - name: Download Chrome packages
+      if: steps.packages.outputs.cache-hit != 'true'
       shell: bash
       run: |
         sudo apt-get update
-        sudo apt-get install -y wget libu2f-udev
-        cd /tmp
+        sudo apt-get install -y wget
+        mkdir -p "$RUNNER_TEMP/chrome-packages"
+        cd "$RUNNER_TEMP/chrome-packages"
+        apt-get download libu2f-udev
         wget -q https://dl.google.com/linux/chrome/deb/pool/main/g/google-chrome-stable/google-chrome-stable_${{ inputs.chrome-version }}_amd64.deb
 
+    - name: Validate Chrome package
+      shell: bash
+      run: |
         echo "Validating checksum..."
-        DOWNLOADED_CHECKSUM=$(sha256sum google-chrome-stable_${{ inputs.chrome-version }}_amd64.deb | awk '{print $1}')
+        DOWNLOADED_CHECKSUM=$(sha256sum "$RUNNER_TEMP/chrome-packages/google-chrome-stable_${{ inputs.chrome-version }}_amd64.deb" | awk '{print $1}')
         if [ "$DOWNLOADED_CHECKSUM" != "${{ inputs.chrome-version-checksum }}" ]; then
           echo "Error: Checksum mismatch! Expected ${{ inputs.chrome-version-checksum }} but got $DOWNLOADED_CHECKSUM"
           exit 1
         fi
 
-        sudo apt-get install -y --allow-downgrades ./google-chrome-stable_${{ inputs.chrome-version }}_amd64.deb
+    - name: Save Chrome packages
+      if: steps.packages.outputs.cache-hit != 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.temp }}/chrome-packages
+        key: ${{ steps.key.outputs.key }}
+
+    # Without apt-get update when the packages came from the cache, unless a dependency is missing
+    - name: Install Chrome
+      shell: bash
+      run: |
+        cd "$RUNNER_TEMP/chrome-packages"
+        sudo apt-get install -y --allow-downgrades ./*.deb || { sudo apt-get update && sudo apt-get install -y --allow-downgrades ./*.deb; }
         google-chrome --version
