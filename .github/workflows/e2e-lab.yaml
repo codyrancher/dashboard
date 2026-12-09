@@ -71,7 +71,18 @@ jobs:
         id: mocks
         run: echo "run=$(jq -r '.mocksRun // ""' .github/e2e-lab.json)" >> "$GITHUB_OUTPUT"
       - name: Download mocks from a generate run
+        id: download
         if: ${{ steps.mocks.outputs.run != '' }}
+        continue-on-error: true
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          pattern: e2e-mocks-*
+          path: cypress/integration-mocks
+          merge-multiple: true
+          run-id: ${{ steps.mocks.outputs.run }}
+          github-token: ${{ github.token }}
+      - name: Download mocks from a generate run (retry)
+        if: ${{ steps.download.outcome == 'failure' }}
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           pattern: e2e-mocks-*
@@ -136,7 +147,18 @@ jobs:
           key: ${{ needs.dist.outputs.key }}
           fail-on-cache-miss: true
       - name: Download mocks from a generate run
+        id: download
         if: ${{ needs.plan.outputs.mocks-run != '' }}
+        continue-on-error: true
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          pattern: e2e-mocks-*
+          path: cypress/integration-mocks
+          merge-multiple: true
+          run-id: ${{ needs.plan.outputs.mocks-run }}
+          github-token: ${{ github.token }}
+      - name: Download mocks from a generate run (retry)
+        if: ${{ steps.download.outcome == 'failure' }}
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           pattern: e2e-mocks-*
