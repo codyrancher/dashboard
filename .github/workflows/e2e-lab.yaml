@@ -150,7 +150,7 @@ jobs:
           yarn e2e:prod 2>&1 | tee replay.log
         env:
           TEST_MODE: integration
-          TEST_NO_VIDEOS: true
+          TEST_NO_VIDEOS: ${{ !matrix.videos }}
           TEST_REPLAY_LOG: ${{ matrix.replayLog }}
           RANCHER_VERSION: ${{ needs.plan.outputs.rancher-version }}
           TEST_RECORDINGS_DIR: cypress/integration-mocks/${{ matrix.username }}${{ join(matrix.features, '') }}.json.br
@@ -178,6 +178,7 @@ jobs:
           path: |
             replay.txt
             cypress/screenshots
+            cypress/videos
             cypress/reports
             browser-logs/out.html
           if-no-files-found: ignore

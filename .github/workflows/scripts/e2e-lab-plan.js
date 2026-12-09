@@ -7,6 +7,7 @@
  * - `suite`: how many times to replay every CI integration group, sharded as CI shards them (0 or absent: none)
  * - `groups`: limits `suite` to these groups, e.g. `["admin@explorer2"]`
  * - `replayLog`: log every replayed request
+ * - `videos`: record a video of each spec
  * - `mocksRun`: a fork run whose `e2e-mocks-*` artifacts replace the committed bundles
  */
 
@@ -24,12 +25,13 @@ const GROUPS = {
 
 const lab = require(path.join(ROOT, '.github', 'e2e-lab.json'));
 const replayLog = (r) => !!(r.replayLog ?? lab.replayLog);
+const videos = (r) => !!(r.videos ?? lab.videos);
 const include = [];
 
 (lab.runs || []).forEach((r, i) => {
   for (let n = 1; n <= (r.repeat || 1); n++) {
     include.push({
-      id: `${ i + 1 }.${ n }`, username: r.username, tag: r.tag, features: r.features, specs: [].concat(r.specs).join(','), replayLog: replayLog(r)
+      id: `${ i + 1 }.${ n }`, username: r.username, tag: r.tag, features: r.features, specs: [].concat(r.specs).join(','), replayLog: replayLog(r), videos: videos(r)
     });
   }
 });
@@ -49,7 +51,7 @@ if (lab.suite) {
         return;
       }
       include.push({
-        id: `${ group }-${ p.shard }of${ p.shards }.${ n }`, username: p.username, tag: p.tag, features: p.features, specs: p.specs, replayLog: replayLog(lab)
+        id: `${ group }-${ p.shard }of${ p.shards }.${ n }`, username: p.username, tag: p.tag, features: p.features, specs: p.specs, replayLog: replayLog(lab), videos: videos(lab)
       });
     });
   }
