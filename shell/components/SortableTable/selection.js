@@ -159,6 +159,9 @@ export default {
           toRemove.push(node);
         }
       }
+      if (toRemove.length) {
+        console.warn('[lab] table selection pruned', toRemove.map((r) => r?.id), new Error().stack); // eslint-disable-line no-console
+      }
 
       this.update([], toRemove);
     },

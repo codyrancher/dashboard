@@ -26,15 +26,18 @@ export default {
     };
   },
   fetch() {
+    console.warn('[lab] hosted fetch', new Error().stack); // eslint-disable-line no-console
     this.allProviders = this.getProviders();
     this.getSettings();
     this.generateRows();
   },
   watch: {
-    settings() {
+    settings(neu, old) {
+      console.warn('[lab] hosted settings changed', JSON.stringify(old), '->', JSON.stringify(neu), this.settingResource?.metadata?.resourceVersion, new Error().stack); // eslint-disable-line no-console
       this.generateRows();
     },
     allProviders() {
+      console.warn('[lab] hosted allProviders changed', new Error().stack); // eslint-disable-line no-console
       this.generateRows();
     }
   },
@@ -71,6 +74,7 @@ export default {
       return getHostedProviders(context);
     },
     getSettings() {
+      console.warn('[lab] hosted getSettings', this.$store.getters['management/byId'](MANAGEMENT.SETTING, SETTING.KEV2_OPERATORS ) === this.settingResource); // eslint-disable-line no-console
       this.settingResource = this.$store.getters['management/byId'](MANAGEMENT.SETTING, SETTING.KEV2_OPERATORS );
     },
     stateDisplay(row) {
